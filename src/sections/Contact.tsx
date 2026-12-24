@@ -1,49 +1,48 @@
 import { useState } from "react";
 import { profile } from "../config";
+import type { Content } from "../content";
 import type { ContactReason } from "../contact";
 import "./Contact.css";
 
-const template =
-  "Application / website:\nExpected behavior:\nWhat happens instead:\nSteps to reproduce:\nRecent changes:\nDeadline:";
-const reasons = [
-  ["project", "A project"],
-  ["bug", "A bug"],
-  ["hello", "Something else"],
-] as const;
-const profiles = [
-  ["Message me on LinkedIn", profile.linkedin],
-  ["GitHub", profile.github],
-  ["Upwork", profile.upwork],
-  ["Mostaqel", profile.mostaqel],
-].filter(([, url]) => url);
+const reasons = ["project", "bug", "hello"] as const;
 const mailto = `mailto:${profile.email}`;
 
 /** Only bug reports carry a subject and body; other messages open blank. */
-function draftLinks(report?: string) {
+function draftLinks(report?: { subject: string; body: string }) {
   const gmail = new URLSearchParams({ view: "cm", fs: "1", to: profile.email });
-  if (report === undefined)
+  if (!report)
     return { email: mailto, gmail: `https://mail.google.com/mail/?${gmail}` };
-  gmail.set("su", "Bug report");
-  gmail.set("body", report);
+  gmail.set("su", report.subject);
+  gmail.set("body", report.body);
   // encodeURIComponent, because mail apps show URLSearchParams' "+" literally.
   return {
-    email: `${mailto}?subject=${encodeURIComponent("Bug report")}&body=${encodeURIComponent(report)}`,
+    email: `${mailto}?subject=${encodeURIComponent(report.subject)}&body=${encodeURIComponent(report.body)}`,
     gmail: `https://mail.google.com/mail/?${gmail}`,
   };
 }
 
 export function Contact({
+  t,
   reason,
   setReason,
 }: {
+  t: Content["contact"];
   reason: ContactReason;
   setReason: (reason: ContactReason) => void;
 }) {
-  const [report, setReport] = useState(template);
+  const [report, setReport] = useState(t.reportTemplate);
   const [emailStatus, setEmailStatus] = useState<"" | "copied" | "failed">("");
   const [reportStatus, setReportStatus] = useState("");
   const isBug = reason === "bug";
-  const links = draftLinks(isBug ? report : undefined);
+  const links = draftLinks(
+    isBug ? { subject: t.reportSubject, body: report } : undefined,
+  );
+  const profiles = [
+    [t.linkedin, profile.linkedin],
+    ["GitHub", profile.github],
+    ["Upwork", profile.upwork],
+    ["Mostaqel", profile.mostaqel],
+  ].filter(([, url]) => url);
 
   async function copyEmail() {
     try {
@@ -56,11 +55,9 @@ export function Contact({
   async function copyReport() {
     try {
       await navigator.clipboard.writeText(report);
-      setReportStatus("Bug report copied.");
+      setReportStatus(t.reportCopied);
     } catch {
-      setReportStatus(
-        "Copy wasn’t available. Select the text and copy it manually.",
-      );
+      setReportStatus(t.reportCopyFailed);
     }
   }
 
@@ -72,28 +69,16 @@ export function Contact({
     >
       <div className="wrap contact-row">
         <div>
-          <h2 id="contact-title">What can I help with?</h2>
+          <h2 id="contact-title">{t.title}</h2>
           <ol className="contact-steps">
-            <li>
-              <h3>You tell me what you need</h3>
-              <p>
-                A new project, a feature, or something that broke. A short
-                message is enough.
-              </p>
-            </li>
-            <li>
-              <h3>I plan it, or trace it</h3>
-              <p>
-                I map out what to build, or reproduce the issue and follow the
-                code, configuration, and data.
-              </p>
-            </li>
-            <li>
-              <h3>You see it working</h3>
-              <p>I test the workflow before handing it over.</p>
-            </li>
+            {t.steps.map(([title, text]) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
           </ol>
-          <ul className="contact-ways" aria-label="Other ways to reach me">
+          <ul className="contact-ways" aria-label={t.waysLabel}>
             {profiles.map(([label, url]) => (
               <li key={label}>
                 <a href={url} target="_blank" rel="noreferrer">
@@ -103,16 +88,16 @@ export function Contact({
             ))}
             <li>
               <button className="link-button" type="button" onClick={copyEmail}>
-                Copy my email address
+                {t.copyEmail}
               </button>
-              <p role="status" aria-label="Email copy status">
-                {emailStatus === "copied" && "Email address copied."}
-                {emailStatus === "failed" && (
-                  <>
-                    Copy wasn’t available. You can write to{" "}
-                    <a href={mailto}>{profile.email}</a>.
-                  </>
-                )}
+              <p role="status" aria-label={t.emailStatusLabel}>
+                {emailStatus === "copied" && t.emailCopied}
+                {emailStatus === "failed" &&
+                  t.emailFailed(
+                    <a href={mailto} dir="ltr">
+                      {profile.email}
+                    </a>,
+                  )}
               </p>
             </li>
           </ul>
@@ -120,8 +105,8 @@ export function Contact({
 
         <div className="ticket">
           <fieldset>
-            <legend>I’d like to talk about</legend>
-            {reasons.map(([value, label]) => (
+            <legend>{t.reasonsTitle}</legend>
+            {reasons.map((value) => (
               <label key={value}>
                 <input
                   type="radio"
@@ -130,18 +115,15 @@ export function Contact({
                   checked={reason === value}
                   onChange={() => setReason(value)}
                 />
-                {label}
+                {t.reasons[value]}
               </label>
             ))}
           </fieldset>
 
           {isBug ? (
             <div className="ticket-body">
-              <label htmlFor="bug-report">Your bug report</label>
-              <p id="bug-hint">
-                Edit it here or in your email. Leave out passwords, access
-                tokens, and private client data.
-              </p>
+              <label htmlFor="bug-report">{t.reportLabel}</label>
+              <p id="bug-hint">{t.reportHint}</p>
               <textarea
                 id="bug-report"
                 aria-describedby="bug-hint"
@@ -153,25 +135,19 @@ export function Contact({
             </div>
           ) : (
             <p className="ticket-body">
-              {reason === "project"
-                ? "Tell me what you want to build or improve, your timeline, and any budget you have in mind. Volunteer opportunities are welcome too."
-                : "Have a question or an opportunity to share? Send me a message in your own words."}
+              {reason === "project" ? t.projectText : t.helloText}
             </p>
           )}
 
           <div className="actions">
             <a className="button" href={links.email}>
-              {isBug ? "Email this report" : "Email me"}
+              {isBug ? t.emailReport : t.emailMe}
             </a>
             <a href={links.gmail} target="_blank" rel="noreferrer">
-              Open in Gmail instead
+              {t.gmail}
             </a>
           </div>
-          <p className="ticket-note">
-            {isBug
-              ? "Your report opens as a draft. Nothing is sent until you send it."
-              : "Your email opens as a blank draft. Nothing is sent until you send it."}
-          </p>
+          <p className="ticket-note">{isBug ? t.reportNote : t.blankNote}</p>
           {isBug && (
             <>
               <button
@@ -179,9 +155,9 @@ export function Contact({
                 type="button"
                 onClick={copyReport}
               >
-                Copy the report instead
+                {t.copyReport}
               </button>
-              <p role="status" aria-label="Report copy status">
+              <p role="status" aria-label={t.reportStatusLabel}>
                 {reportStatus}
               </p>
             </>

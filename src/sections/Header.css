@@ -30,10 +30,27 @@
   text-decoration-thickness: 3px;
   text-underline-offset: 0.4em;
 }
+/* Each language's name is set in the sign lettering, which has both scripts. */
+.header-language {
+  font-family: var(--font-sign);
+  font-size: 1.35rem;
+  line-height: 1.6;
+  text-underline-offset: 0.3em;
+}
+@media (max-width: 47.99rem) {
+  /* The language link sits beside the name, with the sections below. */
+  .header-nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
 @media (min-width: 48rem) {
   .header {
     position: sticky;
     top: 0;
     z-index: 10;
+  }
+  .header-nav {
+    margin-inline-start: auto;
   }
 }

@@ -1,5 +1,5 @@
 // Runs after `vite build` and the SSR build of src/entry-server.tsx.
-// 1. Injects the server-rendered app into dist/index.html (content visible without JS).
+// 1. Injects the server-rendered app into dist/index.html (English) and dist/ar/index.html (Arabic).
 // 2. Adds Person JSON-LD built from src/config.ts (only links that are public on the site).
 // 3. Writes dist/sitemap.xml and dist/robots.txt using siteUrl from src/config.ts.
 import fs from "node:fs";
@@ -20,6 +20,7 @@ const person = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Abdulrhman Yaghi",
+  alternateName: "عبدالرحمن ياغي",
   jobTitle: "Backend Developer",
   url: `${site}/`,
   image: `${site}/og-image.png`,
@@ -49,41 +50,60 @@ const person = {
 // Escape "<" so the JSON can never close the script tag early.
 const jsonLd = `<script type="application/ld+json">${JSON.stringify(person).replace(/</g, "\\u003c")}</script>`;
 
-const indexPath = path.join(dist, "index.html");
-let html = fs.readFileSync(indexPath, "utf8");
-if (!html.includes("<!--app-->") || !html.includes("<!--json-ld-->"))
-  throw new Error(
-    "dist/index.html is missing the <!--app--> or <!--json-ld--> placeholder",
-  );
-// Preload the three fonts used above the fold, so the hero doesn't re-wrap
+// Preload the fonts used above the fold, so the hero doesn't re-wrap
 // (and shift) when they arrive. Their file names are hashed by Vite.
 const assets = fs.readdirSync(path.join(dist, "assets"));
-const preloads = [
+const sharedFonts = [
   /^rakkas-arabic-400-normal-.*\.woff2$/,
   /^rakkas-latin-400-normal-.*\.woff2$/,
   /^familjen-grotesk-latin-400-normal-.*\.woff2$/,
-]
-  .map((pattern) => assets.find((file) => pattern.test(file)))
-  .filter(Boolean)
-  .map(
-    (file) =>
-      `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin />`,
-  )
-  .join("\n    ");
-html = html
-  .replace("<!--app-->", render())
-  .replace("<!--json-ld-->", `${preloads}\n    ${jsonLd}`);
-fs.writeFileSync(indexPath, html);
+];
+const pages = [
+  { lang: "en", url: "/", file: "index.html", fonts: sharedFonts },
+  {
+    lang: "ar",
+    url: "/ar/",
+    file: "ar/index.html",
+    fonts: [...sharedFonts, /^readex-pro-arabic-400-normal-.*\.woff2$/],
+  },
+];
+for (const { lang, file, fonts } of pages) {
+  const pagePath = path.join(dist, file);
+  const html = fs.readFileSync(pagePath, "utf8");
+  if (!html.includes("<!--app-->") || !html.includes("<!--json-ld-->"))
+    throw new Error(
+      `dist/${file} is missing the <!--app--> or <!--json-ld--> placeholder`,
+    );
+  const preloads = fonts
+    .map((pattern) => assets.find((asset) => pattern.test(asset)))
+    .filter(Boolean)
+    .map(
+      (asset) =>
+        `<link rel="preload" href="/assets/${asset}" as="font" type="font/woff2" crossorigin />`,
+    )
+    .join("\n    ");
+  fs.writeFileSync(
+    pagePath,
+    html
+      .replace("<!--app-->", () => render(lang))
+      .replace("<!--json-ld-->", () => `${preloads}\n    ${jsonLd}`),
+  );
+}
 
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(
   path.join(dist, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${site}/</loc>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${pages
+  .map(
+    ({ url }) => `  <url>
+    <loc>${site}${url}</loc>
+${pages.map((p) => `    <xhtml:link rel="alternate" hreflang="${p.lang}" href="${site}${p.url}"/>`).join("\n")}
     <lastmod>${today}</lastmod>
-  </url>
+  </url>`,
+  )
+  .join("\n")}
 </urlset>
 `,
 );
@@ -94,5 +114,5 @@ fs.writeFileSync(
 
 fs.rmSync(ssrDir, { recursive: true, force: true });
 console.log(
-  `prerendered dist/index.html, wrote sitemap.xml and robots.txt for ${site}`,
+  `prerendered both languages, wrote sitemap.xml and robots.txt for ${site}`,
 );
