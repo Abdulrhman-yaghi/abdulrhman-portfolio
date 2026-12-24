@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
+import type { Content } from "../content";
 import type { GoToContact } from "../contact";
 import "./Header.css";
 
-const links = [
-  ["services", "Services"],
-  ["work", "Work"],
-  ["about", "About"],
-] as const;
+const sections = ["services", "work", "about"] as const;
 
-export function Header({ goToContact }: { goToContact: GoToContact }) {
+export function Header({
+  t,
+  goToContact,
+}: {
+  t: Content;
+  goToContact: GoToContact;
+}) {
+  const other = t.otherLanguage;
   const [active, setActive] = useState("");
 
   // Mark the link for the section in the middle of the viewport.
@@ -32,13 +36,13 @@ export function Header({ goToContact }: { goToContact: GoToContact }) {
   return (
     <header className="header">
       <div className="wrap header-row">
-        <a className="header-name" href="#home">
+        <a className="header-name" lang="en" href="#home">
           Abdulrhman Yaghi
         </a>
-        <nav className="header-nav" aria-label="Main navigation">
-          {links.map(([id, label]) => (
+        <nav className="header-nav" aria-label={t.navLabel}>
+          {sections.map((id) => (
             <a key={id} href={`#${id}`} aria-current={current(id)}>
-              {label}
+              {t.nav[id]}
             </a>
           ))}
           <a
@@ -46,9 +50,18 @@ export function Header({ goToContact }: { goToContact: GoToContact }) {
             aria-current={current("contact")}
             onClick={goToContact("hello")}
           >
-            Contact
+            {t.nav.contact}
           </a>
         </nav>
+        <a
+          className="header-language"
+          href={other.href}
+          hrefLang={other.lang}
+          lang={other.lang}
+          dir={other.dir}
+        >
+          {other.label}
+        </a>
       </div>
     </header>
   );

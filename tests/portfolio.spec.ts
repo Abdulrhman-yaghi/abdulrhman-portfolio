@@ -291,3 +291,82 @@ test("the shelf refuses overselling and returns stock once", async ({
   await order.click();
   await expect(status).toContainText("Refused");
 });
+
+test("English is the default and each language links to the other", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.getByRole("link", { name: "العربية" }).click();
+  await expect(page).toHaveURL(/\/ar\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("h1")).toHaveText("أبني تطبيقات الويب وأصلحها.");
+  for (const path of ["/", "/ar/"]) {
+    await page.goto(path);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      new RegExp(`^https://[^/]+${path}$`),
+    );
+    for (const [hreflang, end] of [
+      ["en", "/"],
+      ["ar", "/ar/"],
+      ["x-default", "/"],
+    ])
+      await expect(
+        page.locator(`link[rel="alternate"][hreflang="${hreflang}"]`),
+      ).toHaveAttribute("href", new RegExp(`^https://[^/]+${end}$`));
+  }
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
+for (const width of [320, 390, 768, 1440]) {
+  test(`Arabic layout and accessibility at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto("/ar/");
+    await page.locator("summary").click();
+    await page.getByRole("button", { name: "اطلب صندوقًا" }).click();
+    for (const name of ["مشروع", "خلل"]) {
+      await page.getByRole("radio", { name, exact: true }).check();
+      expect(
+        (
+          await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+            .analyze()
+        ).violations,
+      ).toEqual([]);
+      expect(await page.evaluate(noOverflow)).toBe(true);
+    }
+    // Content pushed off the left edge of a right-to-left page can't be scrolled to.
+    for (const element of await page
+      .locator("h1,h2:not(.visually-hidden),h3,p,dd,.button,fieldset,nav")
+      .all())
+      expect(
+        await element.evaluate((el) => {
+          const { left, right } = el.getBoundingClientRect();
+          return left >= 0 && right <= innerWidth;
+        }),
+      ).toBe(true);
+    await page.screenshot({ path: `qa/arabic-${width}.png`, fullPage: true });
+    expect(errors).toEqual([]);
+  });
+}
+
+test("Arabic bug reports open an Arabic draft", async ({ page }) => {
+  await page.goto("/ar/");
+  await page
+    .getByRole("link", { name: "شيء لا يعمل؟ أبلغني عن الخلل" })
+    .click();
+  const mail = new URL(
+    (await page
+      .getByRole("link", { name: "أرسل البلاغ بالبريد" })
+      .getAttribute("href"))!,
+  );
+  expect(mail.pathname).toBe(email);
+  expect(mail.searchParams.get("subject")).toBe("بلاغ عن خلل");
+  expect(mail.searchParams.get("body")).toContain("خطوات إظهار المشكلة:");
+});

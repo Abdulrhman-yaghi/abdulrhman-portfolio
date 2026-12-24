@@ -1,40 +1,36 @@
 import { useState } from "react";
+import type { Content } from "../content";
 import "./Shelf.css";
 
 const SHELF_SIZE = 3;
 type Order = { id: number; cancelled: boolean };
 type State = { stock: number; orders: Order[]; message: string };
-const start: State = {
-  stock: SHELF_SIZE,
-  orders: [],
-  message: "Three boxes in stock. Try to sell a fourth.",
-};
-const boxes = (n: number) => (n === 1 ? "1 box" : `${n} boxes`);
+type Text = Content["shelf"];
 
-function placeOrder(s: State): State {
+function placeOrder(s: State, t: Text): State {
   if (s.stock === 0)
     return {
       ...s,
-      message: "Refused. The shelf is empty, so no order was created.",
+      message: t.refused,
     };
   const id = s.orders.length + 1;
   return {
     stock: s.stock - 1,
     orders: [...s.orders, { id, cancelled: false }],
-    message: `Order ${id} confirmed. ${boxes(s.stock - 1)} left.`,
+    message: t.confirmed(id, s.stock - 1),
   };
 }
 
-function cancelOrder(s: State, id: number): State {
+function cancelOrder(s: State, id: number, t: Text): State {
   if (s.orders.find((o) => o.id === id)?.cancelled)
     return {
       ...s,
-      message: `Order ${id} was already cancelled, so nothing goes back twice. Still ${boxes(s.stock)}.`,
+      message: t.alreadyCancelled(id, s.stock),
     };
   return {
     stock: s.stock + 1,
     orders: s.orders.map((o) => (o.id === id ? { ...o, cancelled: true } : o)),
-    message: `Order ${id} cancelled. Its box is back, so ${boxes(s.stock + 1)} in stock.`,
+    message: t.cancelled(id, s.stock + 1),
   };
 }
 
@@ -47,17 +43,17 @@ const Box = ({ sold }: { sold: boolean }) => (
 );
 
 /** Stockroom's two stock rules, small enough to play with. */
-export function Shelf() {
-  const [state, setState] = useState(start);
+export function Shelf({ t }: { t: Text }) {
+  const [state, setState] = useState<State>({
+    stock: SHELF_SIZE,
+    orders: [],
+    message: t.start,
+  });
   return (
     <div className="shelf-demo">
       <div className="shelf-text">
-        <h3>Try to oversell it</h3>
-        <p>
-          Two rules matter most in Stockroom: an order can’t take stock that
-          isn’t there, and a cancelled order gives its stock back once. This is
-          a small model of both.
-        </p>
+        <h3>{t.title}</h3>
+        <p>{t.text}</p>
       </div>
       <div className="shelf-play">
         <div className="shelf">
@@ -65,26 +61,25 @@ export function Shelf() {
             <Box key={i} sold={i >= state.stock} />
           ))}
         </div>
-        <p className="shelf-message" role="status" aria-label="Shelf status">
+        <p className="shelf-message" role="status" aria-label={t.statusLabel}>
           {state.message}
         </p>
         <div className="shelf-buttons">
           <button
             className="button"
             type="button"
-            onClick={() => setState(placeOrder)}
+            onClick={() => setState((s) => placeOrder(s, t))}
           >
-            Order a box
+            {t.order}
           </button>
           {state.orders.slice(-SHELF_SIZE).map(({ id, cancelled }) => (
             <button
               className="button button-plain"
               type="button"
               key={id}
-              onClick={() => setState((s) => cancelOrder(s, id))}
+              onClick={() => setState((s) => cancelOrder(s, id, t))}
             >
-              Cancel order {id}
-              {cancelled && " again"}
+              {cancelled ? t.cancelAgain(id) : t.cancel(id)}
             </button>
           ))}
         </div>

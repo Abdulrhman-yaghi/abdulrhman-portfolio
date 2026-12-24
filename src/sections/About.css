@@ -6,7 +6,7 @@
   margin-top: 1.25rem;
   max-width: 38rem;
   font-size: var(--text-large);
-  line-height: 1.5;
+  line-height: var(--large-leading);
 }
 .about-tools {
   display: grid;

@@ -1,18 +1,17 @@
 import { profile } from "../config";
+import type { Content } from "../content";
 import { Shelf } from "./Shelf";
 import "./Work.css";
 
-export function Work() {
+export function Work({ t }: { t: Content }) {
+  const { work } = t;
   return (
     <section className="section work" id="work" aria-labelledby="work-title">
       <div className="wrap">
         <div className="project">
           <div className="project-text">
-            <h2 id="work-title">Stockroom</h2>
-            <p className="project-summary">
-              An inventory dashboard that keeps orders, stock, and sales reports
-              in sync. It’s a personal project, built with Laravel and Filament.
-            </p>
+            <h2 id="work-title">{work.title}</h2>
+            <p className="project-summary">{work.summary}</p>
             <div className="actions">
               {profile.stockroomPreview && (
                 <a
@@ -21,7 +20,7 @@ export function Work() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Explore the demo
+                  {work.demo}
                 </a>
               )}
               {profile.projects.stockroom && (
@@ -30,7 +29,7 @@ export function Work() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Source code
+                  {work.source}
                 </a>
               )}
             </div>
@@ -40,40 +39,25 @@ export function Work() {
               src={`${import.meta.env.BASE_URL}stockroom-dashboard.png`}
               width="1440"
               height="1241"
-              alt="Stockroom dashboard showing sales totals, a chart of recent sales, and the latest orders"
+              alt={work.imageAlt}
               loading="lazy"
               decoding="async"
             />
-            <figcaption>
-              The real application, with fictional demo data.
-            </figcaption>
+            <figcaption>{work.caption}</figcaption>
           </figure>
         </div>
 
-        <Shelf />
+        <Shelf t={t.shelf} />
 
         <details className="project-details">
-          <summary>What I built and tested</summary>
+          <summary>{work.detailsTitle}</summary>
           <dl>
-            <dt>The goal</dt>
-            <dd>
-              Give a small business one place to manage products, customers,
-              orders, and inventory.
-            </dd>
-            <dt>What I built</dt>
-            <dd>
-              The dashboard, stock checks, order cancellation, role permissions,
-              activity history, and private CSV reports that run in the
-              background.
-            </dd>
-            <dt>How I tested it</dt>
-            <dd>
-              20 PHP tests and four browser tests cover key workflows,
-              permissions, report ownership, rollback, and two processes
-              competing for the last item in SQLite. The full Laravel
-              application runs locally; setup instructions are in the
-              repository. The public preview includes a guide and video.
-            </dd>
+            {work.details.map(([term, text]) => (
+              <div key={term}>
+                <dt>{term}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
           </dl>
         </details>
       </div>

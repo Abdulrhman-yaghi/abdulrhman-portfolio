@@ -10,7 +10,7 @@
   margin-top: 1rem;
   max-width: 30rem;
   font-size: var(--text-large);
-  line-height: 1.45;
+  line-height: var(--large-leading);
 }
 .project figure {
   margin: 0;
@@ -44,7 +44,7 @@
 .project-details dt {
   font-weight: 700;
 }
-.project-details dd + dt {
+.project-details div + div {
   margin-top: 1rem;
 }
 @media (min-width: 60rem) {
@@ -52,8 +52,8 @@
     grid-template-columns: 5fr 7fr;
     align-items: center;
   }
-  /* The screenshot runs off the right edge of the page. */
+  /* The screenshot runs off the edge of the page. */
   .project figure {
-    margin-right: calc(-1 * var(--gutter));
+    margin-inline-end: calc(-1 * var(--gutter));
   }
 }

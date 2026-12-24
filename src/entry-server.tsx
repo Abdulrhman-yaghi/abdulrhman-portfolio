@@ -2,13 +2,14 @@
 // so crawlers and link previews get the full content without running JavaScript.
 import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
+import type { Lang } from "./content";
 import App from "./App.tsx";
 export { profile } from "./config";
 
-export function render() {
+export function render(lang: Lang) {
   return renderToString(
     <StrictMode>
-      <App />
+      <App lang={lang} />
     </StrictMode>,
   );
 }
