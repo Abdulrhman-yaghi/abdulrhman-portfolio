@@ -55,12 +55,13 @@ if (!html.includes("<!--app-->") || !html.includes("<!--json-ld-->"))
   throw new Error(
     "dist/index.html is missing the <!--app--> or <!--json-ld--> placeholder",
   );
-// Preload the two fonts used above the fold, so the hero doesn't re-wrap
+// Preload the three fonts used above the fold, so the hero doesn't re-wrap
 // (and shift) when they arrive. Their file names are hashed by Vite.
 const assets = fs.readdirSync(path.join(dist, "assets"));
 const preloads = [
-  /^fraunces-latin-500-normal-.*\.woff2$/,
-  /^geist-latin-400-normal-.*\.woff2$/,
+  /^rakkas-arabic-400-normal-.*\.woff2$/,
+  /^rakkas-latin-400-normal-.*\.woff2$/,
+  /^familjen-grotesk-latin-400-normal-.*\.woff2$/,
 ]
   .map((pattern) => assets.find((file) => pattern.test(file)))
   .filter(Boolean)
