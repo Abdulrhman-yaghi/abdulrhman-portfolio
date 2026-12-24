@@ -1,0 +1,109 @@
+.contact {
+  background: var(--ink);
+  color: var(--white);
+  --focus: var(--white);
+}
+.contact-row {
+  display: grid;
+  gap: 3.5rem 4rem;
+}
+.contact-steps {
+  display: grid;
+  gap: 1.25rem;
+  margin: 2rem 0 0;
+  padding-left: 1.4rem;
+  max-width: 30rem;
+}
+.contact-steps li::marker {
+  font-weight: 700;
+}
+.contact-steps h3 {
+  font-size: inherit;
+}
+.contact-ways {
+  display: grid;
+  gap: 0.5rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A repair-shop job ticket, torn off along the top. */
+.ticket {
+  --tooth: 14px;
+  --focus: var(--ink);
+  align-self: start;
+  padding: calc(clamp(1.5rem, 4vw, 3rem) + var(--tooth))
+    clamp(1.25rem, 4vw, 3rem) clamp(1.5rem, 4vw, 3rem);
+  background: var(--pink);
+  color: var(--ink);
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg)
+      top / var(--tooth) calc(var(--tooth) / 2) repeat-x,
+    linear-gradient(#000 0 0) 0 calc(var(--tooth) / 2) / 100% 100% no-repeat;
+}
+.ticket fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ticket legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-sign);
+  font-size: 2rem;
+  font-kerning: none;
+  line-height: 1.1;
+}
+.ticket fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.ticket input {
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.ticket fieldset label:has(:checked) {
+  font-weight: 700;
+}
+.ticket-body {
+  margin-top: 1.25rem;
+}
+.ticket-body label {
+  font-weight: 700;
+}
+/* Ruled lines that scroll with the writing. */
+.ticket textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.9rem;
+  padding: 0;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  background: repeating-linear-gradient(
+      #0000 0 calc(2em - 1px),
+      rgb(28 36 104 / 0.35) calc(2em - 1px) 2em
+    )
+    local;
+  line-height: 2em;
+  resize: vertical;
+}
+.ticket-note {
+  margin-block: 1rem 0.5rem;
+}
+@media (min-width: 60rem) {
+  .contact-row {
+    grid-template-columns: 5fr 7fr;
+  }
+}
