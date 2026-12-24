@@ -11,7 +11,7 @@
   display: grid;
   gap: 1.25rem;
   margin: 2rem 0 0;
-  padding-left: 1.4rem;
+  padding-inline-start: 1.4rem;
   max-width: 30rem;
 }
 .contact-steps li::marker {
@@ -56,8 +56,8 @@
   margin-bottom: 0.5rem;
   font-family: var(--font-sign);
   font-size: 2rem;
-  font-kerning: none;
-  line-height: 1.1;
+  font-kerning: var(--title-kerning);
+  line-height: max(1.1, var(--title-leading));
 }
 .ticket fieldset label {
   display: flex;

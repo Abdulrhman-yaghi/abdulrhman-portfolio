@@ -10,8 +10,8 @@
   font-family: var(--font-sign);
   font-size: var(--text-title);
   font-weight: 400;
-  font-kerning: none;
-  line-height: 1;
+  font-kerning: var(--title-kerning);
+  line-height: var(--title-leading);
 }
 .service-group h3 + p {
   margin-top: 0.6rem;
