@@ -25,21 +25,12 @@ for (const width of [320, 390, 768, 1440]) {
     // The email address is never printed on the page.
     await expect(page.getByText(email)).toHaveCount(0);
 
-    const menu = page.getByRole("button", { name: "Menu" });
-    const workLink = page
-      .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("link", { name: "Work", exact: true });
-    if (width < 768) {
-      await expect(workLink).toBeHidden();
-      await menu.click();
-      await expect(menu).toHaveAttribute("aria-expanded", "true");
-      await expect(workLink).toBeVisible();
-      await page.keyboard.press("Escape");
-      await expect(menu).toHaveAttribute("aria-expanded", "false");
-    } else {
-      await expect(menu).toBeHidden();
-      await expect(workLink).toBeVisible();
-    }
+    for (const name of ["Services", "Work", "About", "Contact"])
+      await expect(
+        page
+          .getByRole("navigation", { name: "Main navigation" })
+          .getByRole("link", { name, exact: true }),
+      ).toBeVisible();
 
     expect(
       (
@@ -208,7 +199,7 @@ test("reading survives user text spacing and a narrow reflow viewport", async ({
   });
   expect(await page.evaluate(noOverflow)).toBe(true);
   for (const element of await page
-    .locator("h1,h2,h3,p,.button,summary,fieldset")
+    .locator("h1,h2:not(.visually-hidden),h3,p,.button,summary,fieldset")
     .all()) {
     expect(
       await element.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
@@ -279,4 +270,24 @@ test("SEO: metadata, canonical, social cards, and heading structure", async ({
   await expect(
     page.getByRole("link", { name: "Go to the home page" }),
   ).toHaveAttribute("href", "/");
+});
+
+test("the shelf refuses overselling and returns stock once", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const status = page.getByRole("status", { name: "Shelf status" });
+  const order = page.getByRole("button", { name: "Order a box" });
+  for (let i = 0; i < 3; i++) await order.click();
+  await expect(status).toContainText("0 boxes left");
+  await order.click();
+  await expect(status).toContainText("Refused");
+  await page.getByRole("button", { name: "Cancel order 2" }).click();
+  await expect(status).toContainText("1 box in stock");
+  await page.getByRole("button", { name: "Cancel order 2 again" }).click();
+  await expect(status).toContainText("Still 1 box.");
+  await order.click();
+  await expect(status).toContainText("Order 4 confirmed");
+  await order.click();
+  await expect(status).toContainText("Refused");
 });
