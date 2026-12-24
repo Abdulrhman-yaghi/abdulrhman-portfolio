@@ -1,0 +1,23 @@
+.about {
+  display: grid;
+  gap: 3rem 4rem;
+}
+.about-text p {
+  margin-top: 1.25rem;
+  max-width: 38rem;
+  font-size: var(--text-large);
+  line-height: 1.5;
+}
+.about-tools {
+  display: grid;
+  align-content: end;
+  gap: 1.25rem;
+}
+.about-tools dt {
+  font-weight: 700;
+}
+@media (min-width: 60rem) {
+  .about {
+    grid-template-columns: 8fr 4fr;
+  }
+}
