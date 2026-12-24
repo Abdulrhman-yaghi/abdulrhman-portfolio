@@ -1,0 +1,59 @@
+.work {
+  overflow: hidden;
+  background: var(--pink);
+}
+.project {
+  display: grid;
+  gap: 2.5rem 4rem;
+}
+.project-summary {
+  margin-top: 1rem;
+  max-width: 30rem;
+  font-size: var(--text-large);
+  line-height: 1.45;
+}
+.project figure {
+  margin: 0;
+}
+/* Crops the empty strip below the screenshot's sidebar. */
+.project img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1440 / 1000;
+  object-fit: cover;
+  object-position: top;
+}
+.project figcaption {
+  margin-top: 0.6rem;
+}
+.project-details {
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+.project-details summary {
+  width: fit-content;
+  padding-block: 0.4rem;
+  font-size: var(--text-large);
+  font-weight: 700;
+  cursor: pointer;
+}
+.project-details dl {
+  margin-top: 1rem;
+  max-width: 42rem;
+}
+.project-details dt {
+  font-weight: 700;
+}
+.project-details dd + dt {
+  margin-top: 1rem;
+}
+@media (min-width: 60rem) {
+  .project {
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+  }
+  /* The screenshot runs off the right edge of the page. */
+  .project figure {
+    margin-right: calc(-1 * var(--gutter));
+  }
+}

@@ -1,0 +1,39 @@
+.header {
+  background: var(--white);
+}
+.header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 2rem;
+  padding-block: 0.6rem;
+}
+.header-name {
+  padding-block: 0.4rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.header-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1rem, 3vw, 2.25rem);
+}
+.header-nav a {
+  padding-block: 0.4rem;
+  text-decoration: none;
+}
+.header-nav a:hover,
+.header-nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.4em;
+}
+@media (min-width: 48rem) {
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+}

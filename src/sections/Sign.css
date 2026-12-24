@@ -1,0 +1,52 @@
+.sign {
+  background: var(--red);
+  color: var(--white);
+  --focus: var(--white);
+}
+.sign-board {
+  container-type: inline-size;
+  display: grid;
+  padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(2.5rem, 5vw, 4.5rem);
+}
+/* Sized from the board, so the name always runs edge to edge. */
+.sign-name {
+  font-family: var(--font-sign);
+  font-size: 20cqi;
+  line-height: 1.25;
+  margin-block: 0.08em 0.14em;
+  text-shadow:
+    -0.008em 0.008em var(--ink),
+    -0.016em 0.016em var(--ink),
+    -0.024em 0.024em var(--ink),
+    -0.032em 0.032em var(--ink);
+}
+.sign h1 {
+  max-width: 11em;
+  font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem);
+  line-height: 0.98;
+}
+.sign-side {
+  margin-top: 1.5rem;
+  max-width: 32rem;
+  font-size: var(--text-large);
+  line-height: 1.45;
+}
+.sign .button {
+  background: var(--white);
+  color: var(--ink);
+}
+.sign .button:hover {
+  background: var(--pink);
+}
+@media (min-width: 60rem) {
+  .sign-board {
+    grid-template-columns: 7fr 5fr;
+    column-gap: 4rem;
+  }
+  .sign-name {
+    grid-column: 1 / -1;
+  }
+  .sign-side {
+    margin-top: 0.4rem;
+  }
+}
